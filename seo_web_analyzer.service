@@ -1,0 +1,28 @@
+[Unit]
+Description=SEO Web Analyzer Service
+After=network.target
+
+[Service]
+Type=simple
+User=www-data
+Group=www-data
+WorkingDirectory=/opt/seo-web-analyzer
+Environment=PATH=/opt/seo-web-analyzer/venv/bin
+ExecStart=/opt/seo-web-analyzer/venv/bin/python /opt/seo-web-analyzer/seo_web_analyzer.py
+Restart=always
+RestartSec=10
+
+# 日志配置
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=seo-web-analyzer
+
+# 安全配置
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/opt/seo-web-analyzer
+
+[Install]
+WantedBy=multi-user.target

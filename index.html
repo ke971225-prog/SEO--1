@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SEO Web Analyzer - 网站SEO分析工具</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+        
+        .main-content {
+            padding: 40px;
+        }
+        
+        .form-group {
+            margin-bottom: 25px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e1e5e9;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        
+        .form-group input:focus, .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .checkbox-group input[type="checkbox"] {
+            width: auto;
+        }
+        
+        .ai-config {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 15px;
+            display: none;
+        }
+        
+        .ai-config.show {
+            display: block;
+        }
+        
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s;
+            width: 100%;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+        
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .quick-info {
+            background: #e3f2fd;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+            display: none;
+        }
+        
+        .quick-info.show {
+            display: block;
+        }
+        
+        .results {
+            margin-top: 30px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            display: none;
+        }
+        
+        .results.show {
+            display: block;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 40px;
+            display: none;
+        }
+        
+        .loading.show {
+            display: block;
+        }
+        
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .error {
+            background: #ffebee;
+            color: #c62828;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            border-left: 4px solid #c62828;
+        }
+        
+        .success {
+            background: #e8f5e8;
+            color: #2e7d32;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            border-left: 4px solid #2e7d32;
+        }
+        
+        .report-section {
+            margin: 20px 0;
+            padding: 20px;
+            background: white;
+            border-radius: 8px;
+            border: 1px solid #e1e5e9;
+        }
+        
+        .report-section h3 {
+            color: #333;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #667eea;
+        }
+        
+        .metric {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        
+        .metric:last-child {
+            border-bottom: none;
+        }
+        
+        .metric-label {
+            font-weight: 600;
+            color: #555;
+        }
+        
+        .metric-value {
+            color: #333;
+        }
+        
+        .warning {
+            background: #fff3cd;
+            color: #856404;
+            padding: 10px;
+            border-radius: 4px;
+            margin: 5px 0;
+            border-left: 4px solid #ffc107;
+        }
+        
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        
+        @media (max-width: 768px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .header h1 {
+                font-size: 2em;
+            }
+            
+            .main-content {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔍 SEO Web Analyzer</h1>
+            <p>专业的网站SEO分析工具 - 支持AI智能分析</p>
+        </div>
+        
+        <div class="main-content">
+            <form id="seoForm">
+                <div class="form-group">
+                    <label for="url">🌐 网站URL:</label>
+                    <input type="url" id="url" name="url" placeholder="例如: https://wishesvideo.com" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="analysisType">📊 分析类型:</label>
+                    <select id="analysisType" name="analysisType">
+                        <option value="basic">基础分析</option>
+                        <option value="headings">标题分析</option>
+                        <option value="detailed">详细分析</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="aiEnabled" name="aiEnabled">
+                        <label for="aiEnabled">🤖 启用AI智能分析</label>
+                    </div>
+                </div>
+                
+                <div id="aiConfig" class="ai-config">
+                    <div class="form-group">
+                        <label for="openaiKey">🔑 OpenAI API Key:</label>
+                        <input type="password" id="openaiKey" name="openaiKey" placeholder="sk-...">
+                        <small style="color: #666; margin-top: 5px; display: block;">
+                            需要OpenAI API密钥来使用AI分析功能。您可以在 <a href="https://platform.openai.com/api-keys" target="_blank">OpenAI官网</a> 获取。
+                        </small>
+                    </div>
+                </div>
+                
+                <button type="button" id="quickInfoBtn" class="btn" style="background: #28a745; margin-bottom: 15px;">
+                    ⚡ 快速预览
+                </button>
+                
+                <button type="submit" id="analyzeBtn" class="btn">
+                    🚀 开始分析
+                </button>
+                
+                <button type="button" id="aiAnalyzeBtn" class="btn" style="background: #ff9800; margin-top: 15px;" disabled>
+                    🤖 AI智能分析
+                </button>
+            </form>
+            
+            <div id="quickInfo" class="quick-info"></div>
+            
+            <div id="loading" class="loading">
+                <div class="spinner"></div>
+                <p>正在分析网站，请稍候...</p>
+            </div>
+            
+            <div id="results" class="results"></div>
+            
+            <!-- AI分析结果区域 -->
+            <div id="aiResults" class="results-container" style="display: none;">
+                <h3>🤖 AI智能分析</h3>
+                <div id="aiResultContent"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const form = document.getElementById('seoForm');
+        const aiEnabledCheckbox = document.getElementById('aiEnabled');
+        const aiConfig = document.getElementById('aiConfig');
+        const quickInfoBtn = document.getElementById('quickInfoBtn');
+        const analyzeBtn = document.getElementById('analyzeBtn');
+        const aiAnalyzeBtn = document.getElementById('aiAnalyzeBtn');
+        const loading = document.getElementById('loading');
+        const results = document.getElementById('results');
+        const quickInfo = document.getElementById('quickInfo');
+        const aiResults = document.getElementById('aiResults');
+        
+        let currentSeoData = null;
+        let currentUrl = null;
+
+        // AI配置显示/隐藏
+        aiEnabledCheckbox.addEventListener('change', function() {
+            if (this.checked) {
+                aiConfig.classList.add('show');
+                updateAiAnalyzeButton();
+            } else {
+                aiConfig.classList.remove('show');
+                aiAnalyzeBtn.disabled = true;
+            }
+        });
+        
+        // 监听OpenAI API Key输入
+        document.getElementById('openaiKey').addEventListener('input', updateAiAnalyzeButton);
+        
+        function updateAiAnalyzeButton() {
+            const aiEnabled = aiEnabledCheckbox.checked;
+            const hasApiKey = document.getElementById('openaiKey').value.trim() !== '';
+            const hasData = currentSeoData !== null;
+            
+            aiAnalyzeBtn.disabled = !(aiEnabled && hasApiKey && hasData);
+        }
+
+        // 快速预览
+        quickInfoBtn.addEventListener('click', async function() {
+            const url = document.getElementById('url').value;
+            if (!url) {
+                alert('请输入网站URL');
+                return;
+            }
+
+            quickInfoBtn.disabled = true;
+            quickInfoBtn.textContent = '获取中...';
+
+            try {
+                const response = await fetch('/quick-info', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ url: url })
+                });
+
+                const data = await response.json();
+                
+                if (data.error) {
+                    quickInfo.innerHTML = `<div class="error">❌ ${data.error}</div>`;
+                } else {
+                    quickInfo.innerHTML = `
+                        <h3>📋 网站基本信息</h3>
+                        <div class="metric">
+                            <span class="metric-label">标题:</span>
+                            <span class="metric-value">${data.title}</span>
+                        </div>
+                        <div class="metric">
+                            <span class="metric-label">描述:</span>
+                            <span class="metric-value">${data.description}</span>
+                        </div>
+                        <div class="metric">
+                            <span class="metric-label">状态码:</span>
+                            <span class="metric-value">${data.status_code}</span>
+                        </div>
+                        <div class="metric">
+                            <span class="metric-label">内容长度:</span>
+                            <span class="metric-value">${data.content_length} 字符</span>
+                        </div>
+                    `;
+                }
+                
+                quickInfo.classList.add('show');
+            } catch (error) {
+                quickInfo.innerHTML = `<div class="error">❌ 获取信息失败: ${error.message}</div>`;
+                quickInfo.classList.add('show');
+            }
+
+            quickInfoBtn.disabled = false;
+            quickInfoBtn.textContent = '⚡ 快速预览';
+        });
+
+        // 表单提交
+        form.addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const formData = new FormData(form);
+            const data = {
+                url: formData.get('url'),
+                type: formData.get('analysisType'),
+                ai_enabled: formData.get('aiEnabled') === 'on',
+                openai_api_key: formData.get('openaiKey')
+            };
+
+            if (data.ai_enabled && !data.openai_api_key) {
+                alert('启用AI分析需要提供OpenAI API Key');
+                return;
+            }
+
+            // 显示加载状态
+            loading.classList.add('show');
+            results.classList.remove('show');
+            analyzeBtn.disabled = true;
+            analyzeBtn.textContent = '分析中...';
+
+            try {
+                const response = await fetch('/analyze', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(data)
+                });
+
+                const result = await response.json();
+                
+                loading.classList.remove('show');
+                
+                if (result.success) {
+                    currentSeoData = result.data;
+                    currentUrl = data.url;
+                    displayResults(result.data);
+                    updateAiAnalyzeButton();
+                } else {
+                    results.innerHTML = `<div class="error">❌ 分析失败: ${result.error}</div>`;
+                    results.classList.add('show');
+                }
+            } catch (error) {
+                loading.classList.remove('show');
+                results.innerHTML = `<div class="error">❌ 请求失败: ${error.message}</div>`;
+                results.classList.add('show');
+            }
+
+            analyzeBtn.disabled = false;
+            analyzeBtn.textContent = '🚀 开始分析';
+        });
+        
+        // AI分析按钮事件
+        aiAnalyzeBtn.addEventListener('click', async function() {
+            if (!currentSeoData || !currentUrl) {
+                alert('请先进行基础SEO分析');
+                return;
+            }
+            
+            const openaiKey = document.getElementById('openaiKey').value.trim();
+            if (!openaiKey) {
+                alert('请输入OpenAI API Key');
+                return;
+            }
+            
+            aiAnalyzeBtn.disabled = true;
+            aiAnalyzeBtn.textContent = '🤖 AI分析中...';
+            
+            try {
+                const response = await fetch('/ai-analyze', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        url: currentUrl,
+                        seo_data: currentSeoData,
+                        openai_api_key: openaiKey
+                    })
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    displayAiResults(result.data);
+                } else {
+                    document.getElementById('aiResultContent').innerHTML = `<div class="error">❌ AI分析失败: ${result.error}</div>`;
+                    aiResults.style.display = 'block';
+                }
+            } catch (error) {
+                document.getElementById('aiResultContent').innerHTML = `<div class="error">❌ AI分析请求失败: ${error.message}</div>`;
+                aiResults.style.display = 'block';
+            }
+            
+            aiAnalyzeBtn.disabled = false;
+            aiAnalyzeBtn.textContent = '🤖 AI智能分析';
+            updateAiAnalyzeButton();
+        });
+
+        function displayResults(data) {
+            let html = '<div class="success">✅ 分析完成!</div>';
+            
+            // 页面分析结果
+            if (data.page_analysis) {
+                html += '<div class="report-section">';
+                html += '<h3>📄 页面分析</h3>';
+                
+                Object.entries(data.page_analysis).forEach(([url, analysis]) => {
+                    html += `<h4>🔗 ${url}</h4>`;
+                    
+                    if (analysis.title) {
+                        html += `<div class="metric">
+                            <span class="metric-label">标题:</span>
+                            <span class="metric-value">${analysis.title}</span>
+                        </div>`;
+                    }
+                    
+                    if (analysis.description) {
+                        html += `<div class="metric">
+                            <span class="metric-label">描述:</span>
+                            <span class="metric-value">${analysis.description}</span>
+                        </div>`;
+                    }
+                    
+                    if (analysis.word_count) {
+                        html += `<div class="metric">
+                            <span class="metric-label">字数统计:</span>
+                            <span class="metric-value">${JSON.stringify(analysis.word_count)}</span>
+                        </div>`;
+                    }
+                    
+                    if (analysis.warnings && analysis.warnings.length > 0) {
+                        html += '<h5>⚠️ 警告:</h5>';
+                        analysis.warnings.forEach(warning => {
+                            html += `<div class="warning">${warning}</div>`;
+                        });
+                    }
+                });
+                
+                html += '</div>';
+            }
+            
+            // AI分析结果
+            if (data.ai_analysis) {
+                html += '<div class="report-section">';
+                html += '<h3>🤖 AI分析结果</h3>';
+                html += `<p>${data.ai_analysis}</p>`;
+                html += '</div>';
+            }
+            
+            results.innerHTML = html;
+            results.classList.add('show');
+        }
+        
+        function displayAiResults(data) {
+            let html = '<div class="success">✅ AI分析完成!</div>';
+            
+            if (data.analysis) {
+                html += '<div class="report-section">';
+                html += '<h3>🤖 AI智能分析报告</h3>';
+                html += `<div style="white-space: pre-wrap; line-height: 1.6;">${data.analysis}</div>`;
+                html += '</div>';
+            }
+            
+            if (data.suggestions && data.suggestions.length > 0) {
+                html += '<div class="report-section">';
+                html += '<h3>💡 优化建议</h3>';
+                data.suggestions.forEach((suggestion, index) => {
+                    html += `<div class="metric">`;
+                    html += `<span class="metric-label">${index + 1}.</span>`;
+                    html += `<span class="metric-value">${suggestion}</span>`;
+                    html += `</div>`;
+                });
+                html += '</div>';
+            }
+            
+            if (data.score) {
+                html += '<div class="report-section">';
+                html += '<h3>📊 SEO评分</h3>';
+                html += `<div class="metric">`;
+                html += `<span class="metric-label">综合评分:</span>`;
+                html += `<span class="metric-value" style="font-size: 1.2em; font-weight: bold; color: ${data.score >= 80 ? '#28a745' : data.score >= 60 ? '#ffc107' : '#dc3545'};">${data.score}/100</span>`;
+                html += `</div>`;
+                html += '</div>';
+            }
+            
+            document.getElementById('aiResultContent').innerHTML = html;
+            aiResults.style.display = 'block';
+        }
+    </script>
+</body>
+</html>
